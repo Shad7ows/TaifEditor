@@ -2159,6 +2159,16 @@ void Taif::finalizeSavedEditor(TEditor* const editor, const QString& filePath)
 
     editor->filePath = filePath;
     editor->setProperty("filePath", filePath);
+    if (tabWidget != nullptr) {
+        const int index = tabWidget->indexOf(editor);
+        if (index >= 0) {
+            const QString displayName = QFileInfo(filePath).fileName();
+            if (!displayName.isEmpty()) {
+                tabWidget->setTabText(index, displayName);
+            }
+            tabWidget->setTabToolTip(index, filePath);
+        }
+    }
 #if defined(Q_OS_WIN)
     editor->setDocumentLineEnding(EditorStatusSnapshot::LineEnding::Crlf);
 #else
