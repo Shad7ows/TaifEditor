@@ -24,6 +24,8 @@ public:
     void focusNativeTerminal(Qt::FocusReason reason = Qt::OtherFocusReason);
     void setTerminalWorkingDirectory(const QString& directory);
     [[nodiscard]] QString terminalWorkingDirectory() const;
+    [[nodiscard]] static QString defaultShellProgram();
+    [[nodiscard]] static QString defaultShellName();
 
     virtual void startCmd();
     virtual void stopCmd();

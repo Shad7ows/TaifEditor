@@ -282,13 +282,10 @@ void Taif::setupUI() {
     // addToolBar(Qt::RightToolBarArea, gitEdgeToolbar);
     //* Git Section deactivated, active when enable this system
 
-#if defined(Q_OS_LINUX)
-    const QString terminalTitle = QStringLiteral("طرفية النظام (Bash)");
-#elif defined(Q_OS_MACOS)
-    const QString terminalTitle = QStringLiteral("طرفية النظام (Zsh)");
-#else
-    const QString terminalTitle = QStringLiteral("طرفية النظام (CMD)");
-#endif
+    const QString shellName = TConsole::defaultShellName();
+    const QString terminalTitle = shellName.isEmpty()
+        ? QStringLiteral("طرفية النظام")
+        : QStringLiteral("طرفية النظام (%1)").arg(shellName);
     const DockableConsoleTool terminalTool = DockableConsoleToolFactory::create(
         this, terminalTitle, QStringLiteral("TerminalDock"),
         QStringLiteral("SystemTerminalConsole"), true);

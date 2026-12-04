@@ -4,6 +4,7 @@
 #include "terminal/TerminalView.h"
 
 #include <QDir>
+#include <QFileInfo>
 #include <QTextOption>
 #include <QScrollBar>
 
@@ -88,6 +89,41 @@ QString TConsole::terminalWorkingDirectory() const
     return m_terminalWorkingDirectory;
 }
 
+QString TConsole::defaultShellProgram()
+{
+#if defined(Q_OS_WIN)
+    const QString envShell = qEnvironmentVariable("COMSPEC").trimmed();
+    if (!envShell.isEmpty() && QFileInfo::exists(envShell)) {
+        return envShell;
+    }
+    return QStringLiteral("C:\\Windows\\System32\\cmd.exe");
+#else
+    const QString envShell = qEnvironmentVariable("SHELL").trimmed();
+    if (!envShell.isEmpty()) {
+        const QFileInfo info(envShell);
+        if (info.exists() && info.isExecutable()) {
+            return envShell;
+        }
+    }
+#if defined(Q_OS_MACOS)
+    const QString fallback = QStringLiteral("/bin/zsh");
+#else
+    const QString fallback = QStringLiteral("/bin/bash");
+#endif
+    if (QFileInfo::exists(fallback)) {
+        return fallback;
+    }
+    return QStringLiteral("/bin/sh");
+#endif
+}
+
+QString TConsole::defaultShellName()
+{
+    const QFileInfo info(defaultShellProgram());
+    const QString baseName = info.completeBaseName();
+    return baseName.isEmpty() ? info.fileName() : baseName;
+}
+
 void TConsole::startCmd()
 {
     if (m_terminalController == nullptr || m_terminalView == nullptr
@@ -95,13 +131,8 @@ void TConsole::startCmd()
         return;
     }
     TerminalSessionController::Request request;
-#if defined(Q_OS_WIN)
-    request.program = qEnvironmentVariable("COMSPEC", QStringLiteral("C:\\Windows\\System32\\cmd.exe"));
-#elif defined(Q_OS_MACOS)
-    request.program = QStringLiteral("/bin/zsh");
-    request.arguments = {QStringLiteral("-i")};
-#else
-    request.program = QStringLiteral("/bin/bash");
+    request.program = defaultShellProgram();
+#if !defined(Q_OS_WIN)
     request.arguments = {QStringLiteral("-i")};
 #endif
     request.initialGrid = m_terminalView->gridSize();
