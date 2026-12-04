@@ -56,7 +56,11 @@ QVector<CompletionItem> SemanticCompletionProvider::suggestions(
         // A declaration currently being typed is already visible in the
         // incremental semantic snapshot. Do not offer that same incomplete
         // token as a completion until the cursor has crossed its delimiter.
-        if (symbol->declarationRange.begin.offset == currentTokenBegin
+        // Prelude builtins use the whole module range as their synthetic
+        // declaration range, so they must never be filtered out by this check.
+        if (symbol->kind != SymbolKind::Builtin
+            && symbol->declaringScope != semantic->preludeScope()
+            && symbol->declarationRange.begin.offset == currentTokenBegin
             && symbol->declarationRange.end.offset == cursorOffset) {
             continue;
         }
