@@ -1321,12 +1321,6 @@ bool Taif::prepareEditorForClose(TEditor* const editor)
 }
 
 void Taif::newFile() {
-    if (TEditor* const editor = currentEditor()) {
-        if (!prepareEditorForClose(editor)) {
-            return;
-        }
-    }
-
     TEditor *newEditor = new TEditor(setting, this);
     registerEditorRecovery(newEditor);
     tabWidget->addTab(newEditor, "غير معنون");
@@ -1487,12 +1481,6 @@ void Taif::onFileChanged(const QString &path)
 
 void Taif::openFile(QString filePath)
 {
-    if (TEditor* const current = currentEditor()) {
-        if (!prepareEditorForClose(current)) {
-            return;
-        }
-    }
-
     if (filePath.isEmpty()) {
         filePath = QFileDialog::getOpenFileName(
             this, QStringLiteral("فتح ملف"), {},
