@@ -81,7 +81,17 @@ void TSettings::addSettingPage(const QString& name, const QString& description,
     item->setSizeHint(QSize(0, 50));
     item->setTextAlignment(Qt::AlignLeft | Qt::AlignVCenter);
 
-    auto* const page = new QWidget(stackedWidget);
+    auto* const scrollArea = new QScrollArea(stackedWidget);
+    scrollArea->setObjectName(QStringLiteral("settingsPageScrollArea"));
+    scrollArea->setWidgetResizable(true);
+    scrollArea->setFrameShape(QFrame::NoFrame);
+    scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    scrollArea->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    scrollArea->viewport()->setAutoFillBackground(true);
+
+    auto* const page = new QWidget(scrollArea);
+    page->setObjectName(QStringLiteral("settingsPageContent"));
+    page->setAutoFillBackground(true);
     auto* const pageLayout = new QVBoxLayout(page);
     pageLayout->setContentsMargins(30, 30, 30, 30);
     pageLayout->setAlignment(Qt::AlignTop);
@@ -102,7 +112,8 @@ void TSettings::addSettingPage(const QString& name, const QString& description,
     }
 
     pageLayout->addStretch(1);
-    stackedWidget->addWidget(page);
+    scrollArea->setWidget(page);
+    stackedWidget->addWidget(scrollArea);
 }
 
 void TSettings::setupStyling() {
@@ -153,6 +164,57 @@ void TSettings::setupStyling() {
         /* Content Area Background */
         QStackedWidget#contentArea {
             background-color: #0f172a;
+        }
+
+        QScrollArea#settingsPageScrollArea,
+        QScrollArea#settingsPageScrollArea > QWidget,
+        QWidget#settingsPageContent {
+            background-color: #0f172a;
+            border: none;
+        }
+
+        QScrollBar:vertical {
+            background-color: #0f172a;
+            width: 10px;
+            margin: 4px 2px;
+        }
+        QScrollBar::handle:vertical {
+            background-color: #334155;
+            border-radius: 4px;
+            min-height: 28px;
+        }
+        QScrollBar::handle:vertical:hover {
+            background-color: #475569;
+        }
+        QScrollBar::add-line:vertical,
+        QScrollBar::sub-line:vertical {
+            height: 0px;
+        }
+        QScrollBar::add-page:vertical,
+        QScrollBar::sub-page:vertical {
+            background: none;
+        }
+
+        QScrollBar:horizontal {
+            background-color: #0f172a;
+            height: 10px;
+            margin: 2px 4px;
+        }
+        QScrollBar::handle:horizontal {
+            background-color: #334155;
+            border-radius: 4px;
+            min-width: 28px;
+        }
+        QScrollBar::handle:horizontal:hover {
+            background-color: #475569;
+        }
+        QScrollBar::add-line:horizontal,
+        QScrollBar::sub-line:horizontal {
+            width: 0px;
+        }
+        QScrollBar::add-page:horizontal,
+        QScrollBar::sub-page:horizontal {
+            background: none;
         }
 
         QLabel#descLabel {
